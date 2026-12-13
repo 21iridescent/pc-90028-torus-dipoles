@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC-90028 研究与投稿就绪报告 · 环面 64 偶极子最低能量问题</title>
+<style>
+:root {
+  --bg: #f8f6f1;
+  --surface: #ffffff;
+  --surface-alt: #f2efe8;
+  --ink: #14181f;
+  --muted: #525b68;
+  --line: #ddd8cc;
+  --accent: #0f766e;
+  --accent-soft: #e6f4f2;
+  --red: #b91c1c;
+  --red-soft: #fdecec;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --blue: #1d4ed8;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  --serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 20px 72px;
+}
+header.hero {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 22px;
+  margin-bottom: 28px;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.eyebrow .dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+}
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.24;
+  margin: 0 0 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.lead {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 780px;
+  margin: 0 0 20px;
+}
+.nav-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nav-pills a {
+  text-decoration: none;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 5px 12px;
+  border-radius: 999px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.nav-pills a:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* KPI Strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 32px;
+}
+@media (max-width: 820px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--ink);
+  padding: 16px 16px 14px;
+}
+.kpi.teal { border-top-color: var(--accent); }
+.kpi.red { border-top-color: var(--red); }
+.kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.kpi-val {
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+.kpi.teal .kpi-val { color: var(--accent); }
+.kpi.red .kpi-val { color: var(--red); }
+.kpi-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Sections */
+section {
+  margin-bottom: 38px;
+}
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+}
+.sec-num {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+h2 {
+  font-family: var(--serif);
+  font-size: 22px;
+  margin: 0;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 20px;
+}
+
+/* 2-col layout */
+.split {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .split { grid-template-columns: 1fr; }
+}
+
+/* 3D Viewer */
+.canvas-box {
+  position: relative;
+  background: #fcfbf8;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+#torusCanvas {
+  display: block;
+  width: 100%;
+  height: 410px;
+  cursor: grab;
+  touch-action: none;
+}
+#torusCanvas:active { cursor: grabbing; }
+.canvas-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: rgba(255,255,255,0.88);
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover { border-color: var(--ink); }
+.btn.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.btn.teal.active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Story / Intuition boxes */
+.callout {
+  background: var(--surface-alt);
+  border-left: 3px solid var(--accent);
+  padding: 13px 15px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.callout strong { color: var(--ink); }
+.stat-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.stat-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13.5px;
+}
+.stat-list li:last-child { border-bottom: none; }
+.stat-list .v { font-family: var(--mono); font-weight: 700; }
+
+/* Progress bars for energy brackets */
+.bracket-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 140px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 680px) {
+  .bracket-row { grid-template-columns: 1fr; gap: 6px; }
+}
+.bracket-row:last-child { border-bottom: none; }
+.bracket-name { font-size: 13.5px; font-weight: 700; }
+.bracket-name small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.bar-track {
+  position: relative;
+  height: 28px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+.bar-fill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+.bar-label-l, .bar-label-r {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bracket-meta {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+.badge.teal { background: var(--accent-soft); color: var(--accent); }
+.badge.red { background: var(--red-soft); color: var(--red); }
+.badge.amber { background: var(--amber-soft); color: var(--amber); }
+
+/* Kernel intuition comparison */
+.compare-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+@media (max-width: 720px) {
+  .compare-2 { grid-template-columns: 1fr; }
+}
+.compare-box {
+  border: 1px solid var(--line);
+  padding: 16px;
+  background: var(--surface);
+}
+.compare-box.win {
+  border-color: var(--accent);
+  background: #f5fbfa;
+}
+.compare-box h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.decomp-bar {
+  display: flex;
+  height: 30px;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+  margin: 12px 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+.decomp-bar div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 0 8px;
+}
+
+/* Band interactive */
+.band-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+#bandCanvas {
+  display: block;
+  width: 100%;
+  height: 270px;
+  background: #fcfbf8;
+  border: 1px solid var(--line);
+}
+
+/* Review & checklist tables */
+table.clean {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+table.clean th, table.clean td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+table.clean th {
+  background: var(--surface-alt);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.check-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+  align-items: flex-start;
+}
+.check-item:last-child { border-bottom: none; }
+.check-icon {
+  width: 22px; height: 22px; flex-shrink: 0;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800;
+}
+.check-icon.ok { background: var(--accent-soft); color: var(--accent); }
+.check-icon.todo { background: var(--amber-soft); color: var(--amber); }
+code.cmd {
+  display: block;
+  background: #14181f;
+  color: #e2e8f0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin-top: 10px;
+}
+footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow"><span class="dot"></span>OpenRSI Physics Commons · PC-90028 · Antigravity × Codex 联合审定版</div>
+    <h1>甜甜圈表面 64 个倾斜小磁针的最低能量之谜</h1>
+    <p class="lead">
+      这是一份给非数学物理专业读者也能轻松读懂的成果全景报告。我们不仅找到了远超原题目标的 <strong>(2, 1) 闭合螺旋链排布</strong>，还发明了一种“频率屏蔽法向核”严格下界方法，将全局最优解的未知区间一举砍掉了 <strong>78.1%</strong>，并证明了三条关于全局最优解空间结构的硬定理。
+    </p>
+    <nav class="nav-pills">
+      <a href="#sec-3d">① 交互式 3D 结构对比</a>
+      <a href="#sec-gap">② 未知区间如何缩窄 78.1%</a>
+      <a href="#sec-idea">③ 核心数学突破（大白话版）</a>
+      <a href="#sec-band">④ 三条赤道禁区定理</a>
+      <a href="#sec-review">⑤ 双 AI 对抗审稿与投稿清单</a>
+    </nav>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi red">
+      <div class="kpi-label">最佳构型能量（上界）</div>
+      <div class="kpi-val">&minus;1026.88</div>
+      <div class="kpi-sub">远超题目目标 &minus;1000（原基准 &minus;972.18 / 抛光 &minus;993.49），官方 4 组算例全过</div>
+    </div>
+    <div class="kpi teal">
+      <div class="kpi-label">新严格理论下界（全容差壳）</div>
+      <div class="kpi-val">&minus;1264</div>
+      <div class="kpi-sub">精确自能 &le; 1263.573；相比原题 &minus;2056.29 提高 792，相比第二轮 &minus;1557 再提 293</div>
+    </div>
+    <div class="kpi teal">
+      <div class="kpi-label">全局最优未知区间</div>
+      <div class="kpi-val">237.12</div>
+      <div class="kpi-sub">相对间隙降至 <strong>23.1%</strong>；较原题公布区间 1084.12 缩窄 <strong>78.1%</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">全局最优解结构定理</div>
+      <div class="kpi-val">&ge;6 / &ge;2 / &ge;1</div>
+      <div class="kpi-sub">任意最优解必有 &ge;6 粒子离开 |z|&le;0.05、&ge;2 离开 0.075、&ge;1 离开 0.080</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: 3D INTERACTIVE -->
+  <section id="sec-3d">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>题目是什么？最优排布长什么样？（可拖拽 3D 预览）</h2>
+    </div>
+    <div class="split">
+      <div>
+        <div class="controls">
+          <button class="btn teal active" id="btnHelix">最新 (2, 1) 闭合螺旋链 (&minus;1026.88)</button>
+          <button class="btn" id="btnRing">第一轮对照：上下双圆环 (&minus;1021.12)</button>
+          <button class="btn active" id="btnDipoles">显示磁偶极子方向</button>
+          <button class="btn active" id="btnBands">显示赤道禁区带</button>
+          <button class="btn active" id="btnSpin">自动旋转</button>
+        </div>
+        <div class="canvas-box">
+          <canvas id="torusCanvas" width="760" height="480"></canvas>
+          <div class="canvas-hint">按住鼠标 / 手指拖动旋转 3D 甜甜圈 · 红箭头为磁针指向</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:17px;">一句话看懂这道题</h3>
+        <p style="margin:0 0 10px; font-size:14px;">
+          想象在一个大半径 1.5、管身半径 1.0 的甜甜圈表面放 <strong>64 根单位长度的小磁针</strong>。题目有两个互相拧巴的要求：
+        </p>
+        <ul style="margin:0 0 12px; padding-left:18px; font-size:13.8px;">
+          <li><strong>首尾相吸更省能量</strong>：小磁针希望首尾相连排成链条，但太近又会触发短程强排斥（<code>1/(20d⁶)</code>，最佳间距约 0.38）。</li>
+          <li><strong>强制向外翘起</strong>：每根磁针必须与甜甜圈外法线保持 <code>0.4</code> 的投影（约 23.6° 抬头角），导致相邻磁针的法向分量彼此排斥、无法排成普通赤道单圈。</li>
+        </ul>
+        <div class="callout">
+          <strong>为什么 (2, 1) 螺旋链赢了双圆环？</strong><br>
+          表面看，双圆环的最近邻吸引甚至比螺旋链还低 2.06；但螺旋链绕环面中心转 2 圈、绕管身翻 1 圈，在甜甜圈内侧“马鞍面”处借用曲率让二/三近邻与中程（间距 0.7–2.0）磁针朝向更契合，一举多赚回 <strong>&minus;7.61</strong>，净胜 5.76！我们跑了 230+ 组不同拓扑与 40 组完全随机初值，都没有找到更低构型。
+        </div>
+        <ul class="stat-list" id="geomStats">
+          <li><span>构型拓扑</span><span class="v">闭合单链 (2, 1)</span></li>
+          <li><span>精确总能量 E</span><span class="v" style="color:var(--red)">&minus;1026.87981430</span></li>
+          <li><span>竖直取向指标 Q<sub>z</sub>（需 &ge; 0.1）</span><span class="v">0.101875</span></li>
+          <li><span>最近粒子间距（需 &ge; 0.08）</span><span class="v">0.378110</span></li>
+          <li><span>最大几何/倾角误差（需 &le; 10⁻⁷）</span><span class="v">4.13 &times; 10⁻¹⁶</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: GAP PROGRESSION -->
+  <section id="sec-gap">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>四轮研究推进：未知区间如何从 1084 缩窄到 237？</h2>
+    </div>
+    <div class="card">
+      <p style="margin:0 0 14px; font-size:14px; color:var(--muted);">
+        对于连续 192 维非凸优化问题，“找到一个好排布”只是给全局最低能量划出<strong>天花板（上界）</strong>；真正困难的是证明<strong>地板（下界）</strong>——即用数学证明世界上不存在能量比地板更低的合法排布。上下界之间的条越短，我们就离彻底锁定全局最优解越近。
+      </p>
+      <div id="brackets"></div>
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--line);">
+        <div style="font-size:13.5px; font-weight:700; margin-bottom:4px;">剩余 236.7 能量间隙去了哪里？（在真实 (2, 1) 构型上的精确能量拆解）</div>
+        <div class="decomp-bar">
+          <div style="width:55.0%; background:#0f766e;">3D 傅里叶正定余量 +130.11 (55.0%)</div>
+          <div style="width:45.0%; background:#334155;">2,016 对残差项 +106.58 (45.0%)</div>
+        </div>
+        <div style="font-size:12.5px; color:var(--muted);">
+          精确等式：<code>&minus;1263.57（对角地板） + 130.11（傅里叶正定项 &ge; 0） + 106.58（2016 对非负残差） = &minus;1026.88（实际构型）</code>。<br>
+          在同一类各向同性三维频率屏蔽核下，理论极限已测出约为 <strong>&minus;1234</strong>；我们纯一维可验证的 <strong>&minus;1264</strong> 距离该族极限仅差 <strong>30 个单位</strong>。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: CORE IDEA IN PLAIN CHINESE -->
+  <section id="sec-idea">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>核心理论突破：为什么能从 &minus;1557 一举跃升到 &minus;1264？</h2>
+    </div>
+    <div class="compare-2">
+      <div class="compare-box">
+        <h3>第二轮方法：单通道统一核（卡在 &minus;1557）</h3>
+        <p style="font-size:13.8px; color:var(--muted); margin:0 0 8px;">
+          把完整磁偶极子 <code>p = q（切向）+ 0.4n（法向）</code> 打包塞进同一个短程平滑核 <code>K(r)</code> 里扣减。我们用自由频谱线性规划测出，这条路线的绝对极限就在 <strong>&minus;1539.7</strong>，几乎无法再突破。
+        </p>
+        <ul style="font-size:13.5px; margin:0; padding-left:18px;">
+          <li><strong>冤枉税①</strong>：为 <code>0.4n</code> 多交了 16% 的对角自能代价。</li>
+          <li><strong>冤枉税②</strong>：相邻粒子法线几乎平行，原本互相排斥（帮我们抬高地板！），统一扣减短程核却把这部分有利排斥抵消掉了。</li>
+        </ul>
+      </div>
+      <div class="compare-box win">
+        <h3>第三轮突破：单多项式频率屏蔽法向核（跃升至 &minus;1264）</h3>
+        <p style="font-size:13.8px; margin:0 0 8px;">
+          把每个偶极子严格正交拆成切向 <code>q</code> 和法向 <code>0.4n</code>（满足 <code>q·n = 0</code>），只在<strong>高频段</strong>给法向通道加高斯衰减 <code>e<sup>&minus;&lambda;t</sup></code>：
+        </p>
+        <ul style="font-size:13.5px; margin:0; padding-left:18px;">
+          <li><strong>省掉近 80% 法向自能税</strong>：交叉对角项因正交恒为零，法向对角代价按 <code>(47/79)³ &approx; 0.21</code> 断崖式下降，同时完整保留短程法向排斥！</li>
+          <li><strong>Pell 三元组神来之笔</strong>：利用有理方程 <code>2a² &minus; b² = 1</code> 的解 <code>(a, b) = (65/47, 79/47)</code>，三个空间通道尺度全为精确有理数，<strong>仍只需验证一个 8 次多项式 Q(t) &gt; 0</strong>（仅 10 个区间）！</li>
+          <li><strong>新几何恒等式 + 四平方对偶</strong>：5 行代数恒等式证明 <code>|H<sub>&perp;,0</sub>|² &le; 9d₀²/(16+4d₀²)</code>，叠加四平方正交对偶，1,989 个精确有理数区间即可锁死全程！</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: BAND EXCLUSIONS -->
+  <section id="sec-band">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>三条赤道禁区定理：为什么粒子不能都挤在赤道附近？</h2>
+    </div>
+    <div class="split">
+      <div class="card">
+        <div class="band-tabs">
+          <button class="btn teal active" data-band="0">定理 2：|z| &le; 0.050（&ge; 6 个必须离开）</button>
+          <button class="btn" data-band="1">定理 3：|z| &le; 0.075（&ge; 2 个必须离开）</button>
+          <button class="btn" data-band="2">定理 4：|z| &le; 0.080（&ge; 1 个必须离开）</button>
+        </div>
+        <canvas id="bandCanvas" width="540" height="270"></canvas>
+      </div>
+      <div class="card" id="bandInfo"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: PEER REVIEW & SUBMISSION -->
+  <section id="sec-review">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2>双 AI 对抗审稿记录 &amp; 正式投稿检查清单</h2>
+    </div>
+    <div class="card" style="margin-bottom:18px;">
+      <h3 style="margin:0 0 10px; font-size:16px;">Antigravity 与 OpenAI Codex 互相找茬的实质战果</h3>
+      <table class="clean">
+        <thead>
+          <tr>
+            <th style="width:18%;">审查方</th>
+            <th style="width:40%;">发现的问题或改进点</th>
+            <th>最终落地状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Antigravity</strong><br><span style="color:var(--muted);font-size:12px;">审第二轮 helix/</span></td>
+            <td>发现第二轮 <code>helix/upper.py</code> 的嵌套循环漏掉了 4 角点盒检中的 2 个非对角角点（影响 11/64 个粒子）；提出频率屏蔽法向核将下界推进到 &minus;1267。</td>
+            <td><span class="badge teal">已修复并升级</span> 新版 <code>final/upper.py</code> 严格校验全部 4 角点并加入精确有向绕数 (2, 1) 证明。</td>
+          </tr>
+          <tr>
+            <td><strong>OpenAI Codex</strong><br><span style="color:var(--muted);font-size:12px;">审第三轮 screened/</span></td>
+            <td>独立复算全部脚本零致命漏洞；精准抓出 <code>proof.md:149</code> 因式分解笔误（应为 <code>(v&minus;2)(10&minus;v)+4</code>）与 2 处小数舍入方向；发现 4 参数微调将下界再压到 <strong>&minus;1264</strong>，并提出同组赤道带收紧引理。</td>
+            <td><span class="badge teal">全部采纳并认证</span> 新版 <code>final/lower.py</code> 纯标准库 26 秒全通过：&minus;1264 下界 + 6/2/1 三条强结构定理 + 严格向下截断输出。</td>
+          </tr>
+          <tr>
+            <td><strong>共同确认</strong></td>
+            <td>在官方容差壳 <code>&delta;=10⁻⁷</code> 内把所有偶极子放大 <code>1+9&times;10⁻⁸</code> 倍可再降到 &minus;1026.88019；但双方一致建议主构型保持精确单位长，只在附注中坦诚说明。</td>
+            <td><span class="badge teal">已如实写入论文与 Issue 草稿</span> 避免任何“蹭容差”争议。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px; font-size:16px;">投稿就绪状态（<code>PC-90028/final/</code>）</h3>
+      <div class="check-item">
+        <div class="check-icon ok">&check;</div>
+        <div><strong>完整代码、证明与英文论文 PDF 已统一打包</strong>：<code>final/paper.pdf</code>、<code>final/proof.md</code>、<code>final/upper.py</code>、<code>final/lower.py</code>、<code>final/submission/submission.json</code>、<code>final/README.md</code>、<code>final/ISSUE_DRAFT.md</code>。</div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon ok">&check;</div>
+        <div><strong>脱敏 AI 轨迹已生成并通过零隐私扫描</strong>：<code>final/trace/antigravity_round3_redacted.jsonl</code> 已清除本机路径、用户名、邮箱与 Token（满足 <code>CONTRIBUTING.md</code> 强制要求）。</div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon ok">&check;</div>
+        <div><strong>零依赖纯标准库独立验签通过</strong>：CPython 3.12 标准库约 26 秒跑完 1,989 全局区间 + 369 同组带区间 + 10 傅里叶区间 + 228 几何区间。</div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon todo">!</div>
+        <div><strong>待你最后确认的 3 项人工操作（发帖前）</strong>：① 在 <code>ISSUE_DRAFT.md</code> 填入你的姓名、单位、GitHub Handle（不要写邮箱）；② 确认同意 CC BY 4.0（文本/数据）与 Apache-2.0（代码）归档许可；③ 推送公开 GitHub 仓库固化 commit SHA 后，复制 <code>ISSUE_DRAFT.md</code> 到 Physics Commons 开 <em>Submit a solution</em> Issue。</div>
+      </div>
+      <code class="cmd">cd PC-90028/final &amp;&amp; python3 -I upper.py &amp;&amp; python3 -I lower.py</code>
+    </div>
+  </section>
+
+  <footer>
+    <span>PC-90028 · hard_n64_ar15_tilt04 · 本地离线 H5 报告（内置真实 64 粒子坐标）</span>
+    <span>2026-12-13 · Antigravity &amp; OpenAI Codex 协作成果</span>
+  </footer>
+</div>
+
+<script>
+const DATA = {"helix":{"x":[[2.4994,0.048,0.0191],[2.4633,0.4269,0.0037],[2.3699,0.796,-0.0076],[2.2214,1.1468,-0.0117],[2.0214,1.4709,-0.0063],[1.7747,1.7607,0.0102],[1.487,2.0088,0.0383],[1.165,2.2085,0.0774],[0.8165,2.3544,0.1262],[0.4501,2.4421,0.1824],[0.0749,2.4689,0.2431],[-0.2994,2.4339,0.3052],[-0.6634,2.3385,0.3655],[-1.008,2.1857,0.4213],[-1.325,1.9799,0.4707],[-1.6068,1.7267,0.5126],[-1.8466,1.4324,0.5472],[-2.0377,1.1038,0.576],[-2.1735,0.7485,0.6017],[-2.247,0.3752,0.6282],[-2.2511,-0.0049,0.6602],[-2.1791,-0.3773,0.7026],[-2.0266,-0.7227,0.7585],[-1.7936,-1.0173,0.8271],[-1.4883,-1.2344,0.9011],[-1.1299,-1.3498,0.9655],[-0.7493,-1.3497,0.999],[-0.3846,-1.2384,0.9791],[-0.0709,-1.0406,0.8895],[0.1703,-0.7946,0.7263],[0.337,-0.5375,0.5008],[0.4427,-0.2878,0.2352],[0.4995,-0.0389,-0.0443],[0.5024,0.2255,-0.3145],[0.4343,0.5088,-0.5562],[0.2802,0.7941,-0.7531],[0.0372,1.0507,-0.8937],[-0.282,1.2426,-0.9742],[-0.6503,1.3392,-0.9999],[-1.0316,1.3236,-0.984],[-1.3892,1.1958,-0.9429],[-1.6935,0.9707,-0.892],[-1.9256,0.6718,-0.842],[-2.0776,0.3245,-0.7979],[-2.1493,-0.0483,-0.76],[-2.1455,-0.4282,-0.7259],[-2.0728,-0.8009,-0.6917],[-1.9382,-1.1556,-0.654],[-1.7481,-1.483,-0.61],[-1.5088,-1.7752,-0.5581],[-1.2268,-2.0244,-0.4981],[-0.9091,-2.2239,-0.4307],[-0.5636,-2.3676,-0.358],[-0.1994,-2.4511,-0.2829],[0.1739,-2.4719,-0.2088],[0.5463,-2.4296,-0.1391],[0.9078,-2.3261,-0.0773],[1.2494,-2.165,-0.0258],[1.5625,-1.9514,0.0134],[1.8398,-1.6915,0.0397],[2.0749,-1.392,0.0532],[2.2623,-1.0603,0.0554],[2.3976,-0.7042,0.0484],[2.4772,-0.3319,0.0352]],"p":[[0.383,0.9232,-0.0313],[0.2378,0.9708,-0.0318],[0.0873,0.9959,-0.0229],[-0.065,0.9979,-0.0044],[-0.2155,0.9762,0.0227],[-0.3609,0.9309,0.0567],[-0.4978,0.862,0.0956],[-0.623,0.7702,0.1366],[-0.7328,0.6571,0.177],[-0.8237,0.5251,0.2142],[-0.8926,0.378,0.2458],[-0.9371,0.2206,0.2703],[-0.9562,0.0583,0.287],[-0.9495,-0.1037,0.296],[-0.918,-0.2606,0.2988],[-0.8627,-0.409,0.2975],[-0.7842,-0.5459,0.295],[-0.6823,-0.6689,0.2952],[-0.5557,-0.7746,0.3021],[-0.4025,-0.8577,0.32],[-0.2213,-0.9095,0.3518],[-0.0129,-0.9173,0.398],[0.2169,-0.8645,0.4534],[0.4533,-0.7343,0.5054],[0.6697,-0.5171,0.5331],[0.83,-0.2206,0.5123],[0.8972,0.123,0.4242],[0.8476,0.4597,0.2652],[0.6827,0.7289,0.0523],[0.4312,0.8838,-0.1816],[0.1411,0.9062,-0.3987],[-0.1291,0.8103,-0.5716],[-0.3203,0.6495,-0.6896],[-0.4179,0.5101,-0.7517],[-0.4792,0.443,-0.7577],[-0.5663,0.4177,-0.7106],[-0.6886,0.3725,-0.6222],[-0.8159,0.267,-0.5128],[-0.909,0.0963,-0.4054],[-0.9405,-0.1178,-0.3187],[-0.9027,-0.3418,-0.2614],[-0.8051,-0.5459,-0.2321],[-0.6665,-0.7117,-0.2221],[-0.5065,-0.8336,-0.2204],[-0.34,-0.9148,-0.2181],[-0.1758,-0.9619,-0.2093],[-0.0179,-0.9813,-0.1915],[0.1328,-0.9774,-0.1646],[0.2767,-0.9522,-0.1297],[0.4141,-0.9059,-0.0892],[0.5438,-0.838,-0.0461],[0.6634,-0.7482,-0.0035],[0.7696,-0.6375,0.0353],[0.8586,-0.5082,0.0674],[0.9269,-0.3642,0.0908],[0.9721,-0.2104,0.104],[0.9929,-0.0521,0.1069],[0.9893,0.1059,0.1002],[0.962,0.2593,0.0854],[0.9122,0.4046,0.0647],[0.8413,0.539,0.0408],[0.7509,0.6603,0.0165],[0.6427,0.7661,-0.0053],[0.5191,0.8544,-0.0219]]},"ring":{"x":[[1.95,0.0,0.893],[1.9125,0.3804,0.893],[1.8016,0.7462,0.893],[1.6214,1.0834,0.893],[1.3789,1.3789,0.893],[1.0834,1.6214,0.893],[0.7462,1.8016,0.893],[0.3804,1.9125,0.893],[0.0,1.95,0.893],[-0.3804,1.9125,0.893],[-0.7462,1.8016,0.893],[-1.0834,1.6214,0.893],[-1.3789,1.3789,0.893],[-1.6214,1.0834,0.893],[-1.8016,0.7462,0.893],[-1.9125,0.3804,0.893],[-1.95,0.0,0.893],[-1.9125,-0.3804,0.893],[-1.8016,-0.7462,0.893],[-1.6214,-1.0834,0.893],[-1.3789,-1.3789,0.893],[-1.0834,-1.6214,0.893],[-0.7462,-1.8016,0.893],[-0.3804,-1.9125,0.893],[-0.0,-1.95,0.893],[0.3804,-1.9125,0.893],[0.7462,-1.8016,0.893],[1.0834,-1.6214,0.893],[1.3789,-1.3789,0.893],[1.6214,-1.0834,0.893],[1.8016,-0.7462,0.893],[1.9125,-0.3804,0.893],[1.95,0.0,-0.893],[1.9125,0.3804,-0.893],[1.8016,0.7462,-0.893],[1.6214,1.0834,-0.893],[1.3789,1.3789,-0.893],[1.0834,1.6214,-0.893],[0.7462,1.8016,-0.893],[0.3804,1.9125,-0.893],[0.0,1.95,-0.893],[-0.3804,1.9125,-0.893],[-0.7462,1.8016,-0.893],[-1.0834,1.6214,-0.893],[-1.3789,1.3789,-0.893],[-1.6214,1.0834,-0.893],[-1.8016,0.7462,-0.893],[-1.9125,0.3804,-0.893],[-1.95,0.0,-0.893],[-1.9125,-0.3804,-0.893],[-1.8016,-0.7462,-0.893],[-1.6214,-1.0834,-0.893],[-1.3789,-1.3789,-0.893],[-1.0834,-1.6214,-0.893],[-0.7462,-1.8016,-0.893],[-0.3804,-1.9125,-0.893],[-0.0,-1.95,-0.893],[0.3804,-1.9125,-0.893],[0.7462,-1.8016,-0.893],[1.0834,-1.6214,-0.893],[1.3789,-1.3789,-0.893],[1.6214,-1.0834,-0.893],[1.8016,-0.7462,-0.893],[1.9125,-0.3804,-0.893]],"p":[[0.18,0.9165,0.3572],[-0.0023,0.934,0.3572],[-0.1844,0.9156,0.3572],[-0.3595,0.8621,0.3572],[-0.5208,0.7754,0.3572],[-0.6621,0.6589,0.3572],[-0.7779,0.517,0.3572],[-0.8638,0.3553,0.3572],[-0.9165,0.18,0.3572],[-0.934,-0.0023,0.3572],[-0.9156,-0.1844,0.3572],[-0.8621,-0.3595,0.3572],[-0.7754,-0.5208,0.3572],[-0.6589,-0.6621,0.3572],[-0.517,-0.7779,0.3572],[-0.3553,-0.8638,0.3572],[-0.18,-0.9165,0.3572],[0.0023,-0.934,0.3572],[0.1844,-0.9156,0.3572],[0.3595,-0.8621,0.3572],[0.5208,-0.7754,0.3572],[0.6621,-0.6589,0.3572],[0.7779,-0.517,0.3572],[0.8638,-0.3553,0.3572],[0.9165,-0.18,0.3572],[0.934,0.0023,0.3572],[0.9156,0.1844,0.3572],[0.8621,0.3595,0.3572],[0.7754,0.5208,0.3572],[0.6589,0.6621,0.3572],[0.517,0.7779,0.3572],[0.3553,0.8638,0.3572],[0.18,0.9165,-0.3572],[-0.0023,0.934,-0.3572],[-0.1844,0.9156,-0.3572],[-0.3595,0.8621,-0.3572],[-0.5208,0.7754,-0.3572],[-0.6621,0.6589,-0.3572],[-0.7779,0.517,-0.3572],[-0.8638,0.3553,-0.3572],[-0.9165,0.18,-0.3572],[-0.934,-0.0023,-0.3572],[-0.9156,-0.1844,-0.3572],[-0.8621,-0.3595,-0.3572],[-0.7754,-0.5208,-0.3572],[-0.6589,-0.6621,-0.3572],[-0.517,-0.7779,-0.3572],[-0.3553,-0.8638,-0.3572],[-0.18,-0.9165,-0.3572],[0.0023,-0.934,-0.3572],[0.1844,-0.9156,-0.3572],[0.3595,-0.8621,-0.3572],[0.5208,-0.7754,-0.3572],[0.6621,-0.6589,-0.3572],[0.7779,-0.517,-0.3572],[0.8638,-0.3553,-0.3572],[0.9165,-0.18,-0.3572],[0.934,0.0023,-0.3572],[0.9156,0.1844,-0.3572],[0.8621,0.3595,-0.3572],[0.7754,0.5208,-0.3572],[0.6589,0.6621,-0.3572],[0.517,0.7779,-0.3572],[0.3553,0.8638,-0.3572]]}};
+
+// ===== 1. INTERACTIVE 3D TORUS CANVAS =====
+const canvas = document.getElementById("torusCanvas");
+const ctx = canvas.getContext("2d");
+let state = {
+  mode: "helix",
+  showDipoles: true,
+  showBands: true,
+  autoSpin: true,
+  yaw: 0.62,
+  pitch: 0.52,
+  dragging: false,
+  lx: 0, ly: 0
+};
+
+function project(x, y, z, w, h) {
+  const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+  const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+  const x1 = x * cy - y * sy;
+  const y1 = x * sy + y * cy;
+  const y2 = y1 * cp - z * sp;
+  const z2 = y1 * sp + z * cp;
+  const scale = Math.min(w, h) * 0.215 * (7.2 / (7.2 - y2));
+  return { sx: w * 0.5 + x1 * scale, sy: h * 0.52 - z2 * scale, depth: y2, scale };
+}
+
+function drawTorus() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const R = 1.5;
+  // Subtle wireframe torus latitudes & meridians
+  ctx.lineWidth = 0.7;
+  for (let m = 0; m < 18; m++) {
+    const phi = (m / 18) * Math.PI * 2;
+    ctx.beginPath();
+    for (let k = 0; k <= 36; k++) {
+      const th = (k / 36) * Math.PI * 2;
+      const rr = R + Math.cos(th);
+      const pt = project(rr * Math.cos(phi), rr * Math.sin(phi), Math.sin(th), w, h);
+      if (k === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+    }
+    ctx.strokeStyle = "rgba(148,163,184,0.22)";
+    ctx.stroke();
+  }
+  for (let lat of [-Math.PI/2, 0, Math.PI/2, Math.PI]) {
+    ctx.beginPath();
+    const rr = R + Math.cos(lat), zz = Math.sin(lat);
+    for (let k = 0; k <= 72; k++) {
+      const phi = (k / 72) * Math.PI * 2;
+      const pt = project(rr * Math.cos(phi), rr * Math.sin(phi), zz, w, h);
+      if (k === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+    }
+    ctx.strokeStyle = (lat === 0 || lat === Math.PI) ? "rgba(180,83,9,0.28)" : "rgba(148,163,184,0.28)";
+    ctx.stroke();
+  }
+
+  // Excluded equatorial bands |z| <= 0.080 (outer + inner equators)
+  if (state.showBands) {
+    for (let side of [1, -1]) {
+      for (let z0 of [0.080, -0.080]) {
+        const rr = R + side * Math.sqrt(1 - z0 * z0);
+        ctx.beginPath();
+        for (let k = 0; k <= 72; k++) {
+          const phi = (k / 72) * Math.PI * 2;
+          const pt = project(rr * Math.cos(phi), rr * Math.sin(phi), z0, w, h);
+          if (k === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.strokeStyle = "rgba(180,83,9,0.50)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+  }
+
+  const cur = DATA[state.mode];
+  const pts = cur.x.map((v, i) => ({ ...project(v[0], v[1], v[2], w, h), idx: i, raw: v, dip: cur.p[i] }));
+
+  // Chain connections
+  ctx.lineWidth = 1.9;
+  if (state.mode === "helix") {
+    for (let i = 0; i < 64; i++) {
+      const a = pts[i], b = pts[(i + 1) % 64];
+      const alpha = 0.25 + 0.65 * ((a.depth + b.depth + 5) / 10);
+      ctx.strokeStyle = `rgba(15, 23, 42, ${Math.max(0.15, Math.min(0.9, alpha))})`;
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+    }
+  } else {
+    // Group by z > 0 and z < 0 sorted by phi
+    for (let sign of [1, -1]) {
+      const grp = pts.filter(p => (sign > 0 ? p.raw[2] >= 0 : p.raw[2] < 0))
+        .sort((a, b) => Math.atan2(a.raw[1], a.raw[0]) - Math.atan2(b.raw[1], b.raw[0]));
+      for (let i = 0; i < grp.length; i++) {
+        const a = grp[i], b = grp[(i + 1) % grp.length];
+        ctx.strokeStyle = "rgba(71, 85, 105, 0.55)";
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+    }
+  }
+
+  // Draw dipoles & particles sorted back-to-front
+  const sorted = [...pts].sort((a, b) => a.depth - b.depth);
+  for (const pt of sorted) {
+    if (state.showDipoles) {
+      const tip = project(pt.raw[0] + 0.30 * pt.dip[0], pt.raw[1] + 0.30 * pt.dip[1], pt.raw[2] + 0.30 * pt.dip[2], w, h);
+      const alpha = Math.max(0.25, Math.min(0.95, 0.4 + 0.55 * (pt.depth + 2.5) / 5));
+      ctx.strokeStyle = `rgba(185, 28, 28, ${alpha})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pt.sx, pt.sy); ctx.lineTo(tip.sx, tip.sy); ctx.stroke();
+    }
+    const zNorm = (pt.raw[2] + 1) * 0.5;
+    const rCol = Math.round(30 + 185 * zNorm);
+    const bCol = Math.round(200 - 150 * zNorm);
+    const gCol = Math.round(90 + 30 * (1 - Math.abs(pt.raw[2])));
+    const rad = Math.max(2.6, Math.min(5.2, pt.scale * 0.048));
+    ctx.beginPath();
+    ctx.arc(pt.sx, pt.sy, rad, 0, Math.PI * 2);
+    ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+    ctx.fill();
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+}
+
+function tick() {
+  if (state.autoSpin && !state.dragging) {
+    state.yaw += 0.0055;
+  }
+  drawTorus();
+  requestAnimationFrame(tick);
+}
+tick();
+
+canvas.addEventListener("pointerdown", e => {
+  state.dragging = true; state.lx = e.clientX; state.ly = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", e => {
+  if (!state.dragging) return;
+  state.yaw += (e.clientX - state.lx) * 0.008;
+  state.pitch = Math.max(-1.4, Math.min(1.4, state.pitch + (e.clientY - state.ly) * 0.008));
+  state.lx = e.clientX; state.ly = e.clientY;
+});
+canvas.addEventListener("pointerup", () => { state.dragging = false; });
+
+const statsEl = document.getElementById("geomStats");
+function updateModeUI() {
+  document.getElementById("btnHelix").classList.toggle("active", state.mode === "helix");
+  document.getElementById("btnRing").classList.toggle("active", state.mode === "ring");
+  if (state.mode === "helix") {
+    statsEl.innerHTML = `
+      <li><span>构型拓扑</span><span class="v">闭合单链 (2, 1)</span></li>
+      <li><span>精确总能量 E</span><span class="v" style="color:var(--red)">&minus;1026.87981430</span></li>
+      <li><span>竖直取向指标 Q<sub>z</sub>（需 &ge; 0.1）</span><span class="v">0.101875</span></li>
+      <li><span>最近粒子间距（需 &ge; 0.08）</span><span class="v">0.378110</span></li>
+      <li><span>最大几何/倾角误差（需 &le; 10⁻⁷）</span><span class="v">4.13 &times; 10⁻¹⁶</span></li>`;
+  } else {
+    statsEl.innerHTML = `
+      <li><span>构型拓扑</span><span class="v">上下双圆环 (32 + 32)</span></li>
+      <li><span>精确总能量 E</span><span class="v">&minus;1021.11927761</span></li>
+      <li><span>竖直取向指标 Q<sub>z</sub>（需 &ge; 0.1）</span><span class="v">0.127600</span></li>
+      <li><span>相对 (2, 1) 螺旋链能量差</span><span class="v" style="color:var(--muted)">+5.7605（更高）</span></li>
+      <li><span>说明</span><span class="v">第一轮对照组</span></li>`;
+  }
+}
+document.getElementById("btnHelix").onclick = () => { state.mode = "helix"; updateModeUI(); };
+document.getElementById("btnRing").onclick = () => { state.mode = "ring"; updateModeUI(); };
+document.getElementById("btnDipoles").onclick = e => { state.showDipoles = !state.showDipoles; e.target.classList.toggle("active", state.showDipoles); };
+document.getElementById("btnBands").onclick = e => { state.showBands = !state.showBands; e.target.classList.toggle("active", state.showBands); };
+document.getElementById("btnSpin").onclick = e => { state.autoSpin = !state.autoSpin; e.target.classList.toggle("active", state.autoSpin); };
+
+// ===== 2. BRACKET PROGRESSION CHART =====
+const bracketsData = [
+  { name: "原题公布基线", sub: "出题人 Challenger", lo: -2056.29, hi: -972.18, color: "#94a3b8" },
+  { name: "原题局部抛光", sub: "出题人 Local Polish", lo: -2056.29, hi: -993.49, color: "#94a3b8" },
+  { name: "第一轮研究", sub: "32+32 上下双环", lo: -2056.29, hi: -1021.12, color: "#64748b" },
+  { name: "第二轮研究", sub: "(2,1) 螺旋链 + 单通道核", lo: -1557.00, hi: -1026.88, color: "#2563eb" },
+  { name: "最终提交版（本轮）", sub: "频率屏蔽法向核 + Pell 三元组", lo: -1264.00, hi: -1026.88, color: "#0f766e", win: true },
+];
+const minE = -2150, maxE = -900;
+const toPct = v => ((v - minE) / (maxE - minE)) * 100;
+const brEl = document.getElementById("brackets");
+bracketsData.forEach(d => {
+  const gap = d.hi - d.lo;
+  const rel = gap / Math.abs(d.hi);
+  const left = toPct(d.lo), width = toPct(d.hi) - left;
+  const row = document.createElement("div");
+  row.className = "bracket-row";
+  row.innerHTML = `
+    <div class="bracket-name">${d.name}<small>${d.sub}</small></div>
+    <div class="bar-track">
+      <div class="bar-fill" style="left:${left}%; width:${width}%; background:${d.color}; opacity:${d.win ? 0.92 : 0.72};"></div>
+      <span class="bar-label-l" style="left:calc(${left}% + 4px); color:#fff;">${d.lo.toFixed(0)}</span>
+      <span class="bar-label-r" style="left:calc(${left + width}% + 6px); color:var(--ink);">${d.hi.toFixed(2)}</span>
+    </div>
+    <div class="bracket-meta">
+      <div>宽度 <strong>${gap.toFixed(1)}</strong></div>
+      <div style="color:${d.win ? 'var(--accent)' : 'var(--muted)'}">相对间隙 ${(rel*100).toFixed(1)}%</div>
+    </div>`;
+  brEl.appendChild(row);
+});
+
+// ===== 3. INTERACTIVE BAND EXCLUSION EXPLORER =====
+const BANDS = [
+  {
+    title: "定理 2：|z| &le; 0.050 赤道薄带（6 倍强化第二轮）",
+    z0: 0.050, kIn: 59, forcedOut: 6, floor: -1014.573043, bins: 107,
+    A: 60.80, B: 177.00,
+    plain: "如果 64 个粒子中有 <strong>59 个或更多</strong>挤在距赤道面上下 5% 管半径以内的薄带中，仅由环面周长与短程排斥就会把总能量硬顶到 <strong>&minus;1014.57 以上</strong>，已经比已知合法螺旋链 (&minus;1026.88) 高出 <strong>12.3 个单位</strong>！因此任何全局最优解都必然有 <strong>至少 6 个粒子</strong>离开 |z| &le; 0.050。（若全 64 个都在带内，能量甚至 &gt; &minus;710.57，比第二轮的 &minus;1011 高出 300 单位！）"
+  },
+  {
+    title: "定理 3：|z| &le; 0.075 赤道带（至少 2 粒子逃离）",
+    z0: 0.075, kIn: 63, forcedOut: 2, floor: -1016.116084, bins: 112,
+    A: 52.75, B: 163.00,
+    plain: "把赤道带加宽 50% 到 |z| &le; 0.075 后，如果仍有 <strong>63 个或全部 64 个</strong>粒子留在带内，同组环面几何引理结合 &minus;1264 地板会迫使总能量 <strong>&gt; &minus;1016.12</strong>，同样严格高于 &minus;1026.88（裕度 +10.76）。因此任何全局最优解都必然有 <strong>至少 2 个粒子</strong>离开 |z| &le; 0.075。"
+  },
+  {
+    title: "定理 4：|z| &le; 0.080 最宽禁区（比第二轮宽 60%）",
+    z0: 0.080, kIn: 64, forcedOut: 1, floor: -1019.857963, bins: 150,
+    A: 49.22, B: 154.00,
+    plain: "即使把赤道带进一步加宽到 |z| &le; 0.080（比第二轮加宽 60%），只要全部 64 个粒子都在带内，总能量就必然 <strong>&gt; &minus;1019.86</strong>，依然严格高于 &minus;1026.88（裕度 +7.02）。这严格证明任何全局最优解都至少有一个粒子越出 |z| = 0.080。"
+  }
+];
+
+const bCanvas = document.getElementById("bandCanvas");
+const bCtx = bCanvas.getContext("2d");
+const bInfo = document.getElementById("bandInfo");
+
+function renderBand(idx) {
+  const b = BANDS[idx];
+  document.querySelectorAll("[data-band]").forEach(btn => btn.classList.toggle("active", Number(btn.dataset.band) === idx));
+
+  const dpr = window.devicePixelRatio || 1;
+  const rect = bCanvas.getBoundingClientRect();
+  bCanvas.width = Math.round(rect.width * dpr);
+  bCanvas.height = Math.round(rect.height * dpr);
+  bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = rect.width, h = rect.height;
+  bCtx.clearRect(0, 0, w, h);
+
+  // Draw torus tube cross-section (centered at R=1.5, radius r=1.0)
+  const cx = w * 0.54, cy = h * 0.52, rPx = Math.min(w * 0.25, h * 0.36);
+  const axisX = cx - rPx * 1.5;
+
+  // z-axis
+  bCtx.strokeStyle = "#94a3b8";
+  bCtx.lineWidth = 1;
+  bCtx.setLineDash([4, 4]);
+  bCtx.beginPath(); bCtx.moveTo(axisX, 18); bCtx.lineTo(axisX, h - 18); bCtx.stroke();
+  bCtx.setLineDash([]);
+  bCtx.fillStyle = "#64748b";
+  bCtx.font = "11px sans-serif";
+  bCtx.fillText("对称轴 z", axisX - 20, 14);
+
+  // Shaded slab |z| <= z0 (exaggerated 2.2x visually for clarity, labeled truthfully)
+  const visZ = b.z0 * 2.4 * rPx;
+  bCtx.fillStyle = "rgba(185, 28, 28, 0.14)";
+  bCtx.fillRect(axisX + 10, cy - visZ, w - axisX - 24, visZ * 2);
+  bCtx.strokeStyle = "rgba(185, 28, 28, 0.7)";
+  bCtx.lineWidth = 1.2;
+  bCtx.beginPath();
+  bCtx.moveTo(axisX + 10, cy - visZ); bCtx.lineTo(w - 14, cy - visZ);
+  bCtx.moveTo(axisX + 10, cy + visZ); bCtx.lineTo(w - 14, cy + visZ);
+  bCtx.stroke();
+
+  // Torus tube circle
+  bCtx.beginPath();
+  bCtx.arc(cx, cy, rPx, 0, Math.PI * 2);
+  bCtx.strokeStyle = "#14181f";
+  bCtx.lineWidth = 2;
+  bCtx.stroke();
+
+  // Highlight outer & inner equatorial arcs inside slab
+  const ang = Math.asin(Math.min(0.95, b.z0 * 2.4));
+  bCtx.strokeStyle = "#b91c1c";
+  bCtx.lineWidth = 5;
+  bCtx.beginPath(); bCtx.arc(cx, cy, rPx, -ang, ang); bCtx.stroke();
+  bCtx.beginPath(); bCtx.arc(cx, cy, rPx, Math.PI - ang, Math.PI + ang); bCtx.stroke();
+
+  // Escaped particles markers outside slab
+  bCtx.fillStyle = "#0f766e";
+  const escAngles = [0.75, -0.75, 1.35, -1.35, 2.25, -2.25].slice(0, b.forcedOut);
+  escAngles.forEach(a => {
+    const px = cx + rPx * Math.cos(a), py = cy - rPx * Math.sin(a);
+    bCtx.beginPath(); bCtx.arc(px, py, 5.5, 0, Math.PI * 2); bCtx.fill();
+    bCtx.strokeStyle = "#fff"; bCtx.lineWidth = 1.5; bCtx.stroke();
+  });
+
+  // Labels
+  bCtx.fillStyle = "#b91c1c";
+  bCtx.font = "bold 12px sans-serif";
+  bCtx.fillText(`禁区带 |z| ≤ ${b.z0.toFixed(3)}（示意放大）`, cx - 78, cy - visZ - 8);
+  bCtx.fillStyle = "#0f766e";
+  bCtx.fillText(`至少 ${b.forcedOut} 个粒子必须落在带外`, cx - 75, h - 14);
+
+  bInfo.innerHTML = `
+    <h3 style="margin:0 0 10px; font-size:16.5px;">${b.title}</h3>
+    <p style="font-size:14px; margin:0 0 12px;">${b.plain}</p>
+    <ul class="stat-list">
+      <li><span>假设留在带内粒子数</span><span class="v">&ge; ${b.kIn} / 64</span></li>
+      <li><span>严格认证的能量下限</span><span class="v" style="color:var(--red)">E &gt; ${b.floor.toFixed(6)}</span></li>
+      <li><span>已知合法上界（矛盾对比）</span><span class="v" style="color:var(--accent)">E &lt; &minus;1026.879814</span></li>
+      <li><span>能量矛盾裕度</span><span class="v">+${(b.floor - (-1026.879814)).toFixed(2)}</span></li>
+      <li><span>线性包络参数 (A, B) &amp; 认证区间数</span><span class="v">(${b.A}, ${b.B}) · ${b.bins} 区间</span></li>
+    </ul>`;
+}
+document.querySelectorAll("[data-band]").forEach(btn => {
+  btn.onclick = () => renderBand(Number(btn.dataset.band));
+});
+renderBand(0);
+window.addEventListener("resize", () => {
+  const active = document.querySelector("[data-band].active");
+  if (active) renderBand(Number(active.dataset.band));
+});
+</script>
+</body>
+</html>

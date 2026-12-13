@@ -1,0 +1,15 @@
+$ python3 -I upper.py
+64 sites (4-corner box), max_surf=4.132e-16 < 1e-13, max_tilt=1.763e-16 < 1e-13
+All 2016 distances > 0.378, 0.1018749 < Q_z < 0.1018750
+Energy inside [-102687981430137859270810, -102687981430137859268794] / 100000000000000000000
+Cycle edges < 0.382, other distances > 0.75; certified winding (2, 1)
+
+$ python3 -I lower.py
+Geometry lemmas and tolerance-shell shifts certified (228 w-intervals).
+Fourier Q(t) > 0 certified on [0, 24] (10 intervals) and [24, inf).
+Self cost <= 1263.572521 < 1264 (exact: 223722208763012996340271242869274231410850640979531781094954326266789543/177055297654266101003848989995368030441975000000000000000000000000000)
+THEOREM 1 (Global floor): 1989 radial intervals certified -> E > -1264
+Theorem 2 (>=59 in |z| <= 0.050): 107 band intervals -> E > -1014.573043 (exact: -25364326053543/25000000000) > -1026.879814301 => >= 6 sites with |z| > 1/20
+Theorem 3 (>=63 in |z| <= 0.075): 112 band intervals -> E > -1016.116084 (exact: -25402902081919/25000000000) > -1026.879814301 => >= 2 sites with |z| > 3/40
+Theorem 4 (all 64 in |z| <= 0.080): 150 band intervals -> E > -1019.857963 (exact: -25496449054181/25000000000) > -1026.879814301 => >= 1 sites with |z| > 2/25
+COROLLARY (all 64 in |z| <= 0.050): E > -710.573043 (vs -1011 in Round 2)
